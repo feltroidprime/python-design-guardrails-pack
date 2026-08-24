@@ -1,0 +1,39 @@
+name: Build Picos west GPX pack
+
+on:
+  push:
+    branches:
+      - tmp/picos-west-gpx-build
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Build and validate GPX pack
+        run: python3 tools/build_picos_west_gpx.py
+
+      - name: List generated files
+        run: |
+          find dist -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
+          cat dist/picos-west/VALIDATION.txt
+
+      - name: Upload Locus Map pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: Picos-Traversee-Est-Ouest-LocusMap
+          path: |
+            dist/Picos_Traversee_Est_Ouest_LocusMap.zip
+            dist/picos-west/*.gpx
+            dist/picos-west/*.csv
+            dist/picos-west/*.txt
+            dist/picos-west/*.json
+          if-no-files-found: error
+          retention-days: 3
