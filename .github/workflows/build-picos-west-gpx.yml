@@ -1,6 +1,9 @@
 name: Build Picos west GPX pack
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - tmp/picos-west-gpx-build
